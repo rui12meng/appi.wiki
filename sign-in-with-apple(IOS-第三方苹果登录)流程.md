@@ -1,6 +1,35 @@
-![](https://8gwifi.org/jwkconvertfunctions.jsp)
+流程图：
 
-获取苹果的公钥以验证令牌签名
+
+
+
+
+### 它的主要属性如下：
+
+    user：用户唯一ID，在一个开发者账户下的APP获取到的是一样的，类似微信开发API中的openid；
+
+    identityToken：「JWT」格式的token，用于验证信息合法性。
+
+    email，givenName，familyName，fullName：用户邮箱，昵称等信息；
+
+    authorizationCode：授权code；
+
+    realUserStatus：是否是“真实用户”，可用于反作弊；
+
+### 端上能提供的数据示例：
+    user : ”001254.dad46ee147eb4a7095f9106d01e70c57.0708”
+    email : “zlixinios@gmail.com”
+    familyName : “zhang”
+    givenName: “lixin”
+    identityToken ：“eyJraWQiOiJBSURPUEsxIiwiYWxnIjoiUlMyNTYifQ.eyJpc3MiOiJodHRwczovL2FwcGxlaWQuYXBwbGUuY29tIiwiYXVkIjoiY29tLm9rYXkuamlheGlhbyIsImV4cCI6MTU3MDY5MjgyMiwiaWF0IjoxNTcwNjkyMjIyLCJzdWIiOiIwMDEyNTQuZGFkNDZlZTE0N2ViNGE3MDk1ZjkxMDZkMDFlNzBjNTcuMDcwOCIsImNfaGFzaCI6IkRKLW1BY0VfdWl3R2xpZDZKY0VmdWciLCJlbWFpbCI6InpsaXhpbmlvc0BnbWFpbC5jb20iLCJlbWFpbF92ZXJpZmllZCI6InRydWUiLCJhdXRoX3RpbWUiOjE1NzA2OTIyMjJ9.Uxlj9SN5mqpUB_r7QKLBwQN0MwWUudZCLMSy9ntFnvaHD_A47NbEHKGxd-CwbT2LgEPwnTVFLErCf_N3uos2Sj_tSA0Lb_lYM2rxRwgGrJksob_cy8-TLS-k63xYEF36NRG0tyRFIrvmeCQ2Xsrps5wsbz3-N-VEfb8vrgpbWpX3uay2ZIew7Z12XzL3Qp0_VMfMOoOo_fnpd9jDMzV0T_PhtkeQViZBCSkaf9gDCV79YOEMlhgTJpHB9VnRvz9rIy61FS1aHu_BoaNYAyJcU4KWrF7Wo9UvbkHU1r-nneS0N8ccXP32NwmWNaQq9Myz-XHzV2bujkNYMNJVD3KeJA”
+
+    authorizationCode : “c681405d34d3f4309bb22ef6fd62bc373.0.nrsvu.ODXFXHyhzc7UrJv7jaaRHA”
+
+    state： nil
+    authorizedScopes: []
+    realUserStatus: ASUserDetectionStatusUnknown
+
+获取Apple的公共密钥以验证ID令牌签名。
 
 网址：
 GET https://appleid.apple.com/auth/keys
