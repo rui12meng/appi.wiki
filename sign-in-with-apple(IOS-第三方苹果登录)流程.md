@@ -1,8 +1,16 @@
-时序图：
+### 验证流程相关
 
 
 
+客户端 & 应用服务器 & 苹果服务器 之间的交互时序图如下：
 
+（着重看应用服务器与苹果服务器的验证数据）
+
+![TIM截图20191012155927](https://user-images.githubusercontent.com/8722026/66697580-6ff00400-ed09-11e9-9854-10128d17cfe2.png)
+
+整体流程与普通的第三方登录十分类似，同样需要获取用户的ID与token，交由服务端验证本次登录的有效性。
+
+## 前提：客户端完成苹果登录，苹果将会返回如下数据：
 
 ### 它的主要属性如下：
 
@@ -16,7 +24,7 @@
 
     realUserStatus：是否是“真实用户”，可用于反作弊；
 
-### 端上能提供的数据示例：
+### 例子，端上能提供的数据示例：
     user : ”001254.dad46ee147eb4a7095f9106d01e70c57.0708”
     email : “zlixinios@gmail.com”
     familyName : “zhang”
@@ -28,6 +36,11 @@
     state： nil
     authorizedScopes: []
     realUserStatus: ASUserDetectionStatusUnknown
+
+其中identityToken是一个经过签名的JSON Web Token(JWT)，它包含了三部分：
+header ： 包括了key id 与加密算法
+payload ： 
+signature ： 用于验证JWT的签名
 
 获取Apple的公共密钥以验证ID令牌签名。
 
