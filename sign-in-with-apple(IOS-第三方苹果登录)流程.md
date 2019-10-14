@@ -1,5 +1,15 @@
-### 验证流程相关
+## 第三方登录：
 
+现已成为主流的登录方式，为给用户带来更好的跨平台和跨设备体验，苹果今年（2019）九月推出属于自己的第三方登录服务----Sign in With Apple.
+
+新功能引吐槽&争议。
+
+## 实战：
+
+官方文档：https://developer.apple.com
+目前提供的文档不能叫做开发文档；因为参数如何解析？与IOS服务器如何交互？返回什么才算解析成功？统统没有~
+
+### 验证流程相关
 
 
 客户端 & 应用服务器 & 苹果服务器 之间的交互时序图如下：
@@ -41,6 +51,37 @@
 header ： 包括了key id 与加密算法
 payload ： 
 signature ： 用于验证JWT的签名
+
+Header base64解码示例：
+{
+    "kid":"AIDOPK1",
+    "alg":"RS256"  //加密算法
+}
+
+Payload base64解码之后示例：
+{
+    "iss":"https://appleid.apple.com",
+    "aud":"com.okay.jiaxiao",
+    "exp":1570692822,
+    "iat":1570692222,
+    "sub":"001254.dad46ee147eb4a7095f9106d01e70c57.0708",
+    "c_hash":"DJ-mAcE_uiwGlid6JcEfug",
+    "email":"zlixinios@gmail.com",
+    "email_verified":"true",
+    "auth_time":1570692222
+}
+
+而Signature部分就是对Header及Payload两部分内容按指定算法进行签名（Apple目前采用的是RS256的非对称加密算法）：
+
+Signature = signature(base64UrlEncode(Header) + "." + base64UrlEncode(Payload), secretKey)
+#signature代表具体的加密算法；
+#secretKey为密钥（苹果服务器生成的私钥文件）；
+
+Apple会使用私钥（也即为上面的secretKey）对Header及Payload加密，获取Signature；
+将Header，Payload及Signature信息包装为JWT格式文件，即是identityToken；
+
+
+
 
 获取Apple的公共密钥以验证ID令牌签名。
 
