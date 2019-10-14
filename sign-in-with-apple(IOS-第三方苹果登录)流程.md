@@ -49,7 +49,7 @@
 
 其中identityToken是一个经过签名的JSON Web Token(JWT)，它包含了三部分：
 header ： 包括了key id 与加密算法
-payload ： 
+payload ： 有效信息
 signature ： 用于验证JWT的签名
 
 Header base64解码示例：
@@ -60,30 +60,53 @@ Header base64解码示例：
 
 Payload base64解码之后示例：
 {
-    "iss":"https://appleid.apple.com",
-    "aud":"com.okay.jiaxiao",
-    "exp":1570692822,
-    "iat":1570692222,
-    "sub":"001254.dad46ee147eb4a7095f9106d01e70c57.0708",
+    "iss":"https://appleid.apple.com", //签发机构，苹果
+    "aud":"com.okay.jiaxiao", //接收者，目标app
+    "exp":1570692822, //令牌到期时间
+    "iat":1570692222, //令牌生成时间
+    "sub":"001254.dad46ee147eb4a7095f9106d01e70c57.0708", //用户uid
     "c_hash":"DJ-mAcE_uiwGlid6JcEfug",
     "email":"zlixinios@gmail.com",
     "email_verified":"true",
     "auth_time":1570692222
 }
 
+Signature ：（苹果服务器的生成规则）
 而Signature部分就是对Header及Payload两部分内容按指定算法进行签名（Apple目前采用的是RS256的非对称加密算法）：
 
 Signature = signature(base64UrlEncode(Header) + "." + base64UrlEncode(Payload), secretKey)
 #signature代表具体的加密算法；
 #secretKey为密钥（苹果服务器生成的私钥文件）；
-
 Apple会使用私钥（也即为上面的secretKey）对Header及Payload加密，获取Signature；
 将Header，Payload及Signature信息包装为JWT格式文件，即是identityToken；
 
+校验用户登录的token是否有效。
+# 服务端在客户端获取到的identityToken；验证签名步骤：
+
+1. decode出JWT的三个部分，校验第三部分的签名
+2. 从appleid.apple.com/auth/keys中获取公钥，并将公钥转换由JWK转换为pem。
+3. 使用公钥验证指定数据（header和payload）的签名signature是否正确（公钥必须是用于签名的私钥相对应的公钥）
 
 
+PHP ：使用openssl_verify()验证签名；需要的参数：
+openssl_verify ( string $data , string $signature , mixed $pub_key_id [, mixed $signature_alg = OPENSSL_ALGO_SHA1 ] )
 
+data：header.payload
+signature: signature
+pub_key_id： PEM 格式的密钥, 比如, "-----BEGIN PUBLIC KEY----- MIIBCgK..." 
+signature_alg：加密算法
+
+校验demo示例：
+
+
+## 如何获取公钥？
 获取Apple的公共密钥以验证ID令牌签名。
 
 网址：
 GET https://appleid.apple.com/auth/keys
+
+公钥如何转换为PEM格式？
+https://jwt.io/
+以PHP项目为例：composer require firebase/php-jwt
+
+git地址：https://github.com/firebase/php-jwt
