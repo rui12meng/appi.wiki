@@ -4,25 +4,27 @@
 
 新功能引吐槽&争议。
 
-## 实战：
+## APP端授权登录 实战：
 
-官方文档：https://developer.apple.com
-目前提供的文档不能叫做开发文档；因为参数如何解析？与IOS服务器如何交互？返回什么才算解析成功？统统没有~
+* 官方文档：https://developer.apple.com
 
-### 验证流程相关
+    目前提供的文档不能叫做开发文档；因为参数如何解析？与IOS服务器如何交互？返回什么才算解析成功？统统没有~
 
+* 重点说明苹果授权登录后端如何验证
 
-客户端 & 应用服务器 & 苹果服务器 之间的交互时序图如下：
+    首先看一下客户端 & 应用服务器 & 苹果服务器 之间的交互时序图如下：
 
-（着重看应用服务器与苹果服务器的验证数据）
+   （着重看应用服务器与苹果服务器的验证数据）
 
 ![TIM截图20191012155927](https://user-images.githubusercontent.com/8722026/66697580-6ff00400-ed09-11e9-9854-10128d17cfe2.png)
 
-整体流程与普通的第三方登录十分类似，同样需要获取用户的ID与token，交由服务端验证本次登录的有效性。
+    整体流程与普通的第三方登录十分类似，同样需要获取用户的ID与token，交由服务端验证本次登录的合法性和有效性。
 
-## 前提：客户端完成苹果登录，苹果将会返回如下数据：
+*  我们用客户端登录后获取到的苹果提供的真实数据实操模拟一下该过程。
 
-### 它的主要属性如下：
+### 前提：客户端完成苹果登录，苹果将会返回如下数据：
+
+    它的主要属性如下：
 
     user：用户唯一ID，在一个开发者账户下的APP获取到的是一样的，类似微信开发API中的openid；
 
@@ -34,18 +36,19 @@
 
     realUserStatus：是否是“真实用户”，可用于反作弊；
 
-### 例子，端上能提供的数据示例：
+    具体端上提供的真实数据示例：
+
     user : ”001254.dad46ee147eb4a7095f9106d01e70c57.0708”
     email : “zlixinios@gmail.com”
     familyName : “zhang”
     givenName: “lixin”
     identityToken ：“eyJraWQiOiJBSURPUEsxIiwiYWxnIjoiUlMyNTYifQ.eyJpc3MiOiJodHRwczovL2FwcGxlaWQuYXBwbGUuY29tIiwiYXVkIjoiY29tLm9rYXkuamlheGlhbyIsImV4cCI6MTU3MDY5MjgyMiwiaWF0IjoxNTcwNjkyMjIyLCJzdWIiOiIwMDEyNTQuZGFkNDZlZTE0N2ViNGE3MDk1ZjkxMDZkMDFlNzBjNTcuMDcwOCIsImNfaGFzaCI6IkRKLW1BY0VfdWl3R2xpZDZKY0VmdWciLCJlbWFpbCI6InpsaXhpbmlvc0BnbWFpbC5jb20iLCJlbWFpbF92ZXJpZmllZCI6InRydWUiLCJhdXRoX3RpbWUiOjE1NzA2OTIyMjJ9.Uxlj9SN5mqpUB_r7QKLBwQN0MwWUudZCLMSy9ntFnvaHD_A47NbEHKGxd-CwbT2LgEPwnTVFLErCf_N3uos2Sj_tSA0Lb_lYM2rxRwgGrJksob_cy8-TLS-k63xYEF36NRG0tyRFIrvmeCQ2Xsrps5wsbz3-N-VEfb8vrgpbWpX3uay2ZIew7Z12XzL3Qp0_VMfMOoOo_fnpd9jDMzV0T_PhtkeQViZBCSkaf9gDCV79YOEMlhgTJpHB9VnRvz9rIy61FS1aHu_BoaNYAyJcU4KWrF7Wo9UvbkHU1r-nneS0N8ccXP32NwmWNaQq9Myz-XHzV2bujkNYMNJVD3KeJA”
-
     authorizationCode : “c681405d34d3f4309bb22ef6fd62bc373.0.nrsvu.ODXFXHyhzc7UrJv7jaaRHA”
-
     state： nil
     authorizedScopes: []
     realUserStatus: ASUserDetectionStatusUnknown
+
+## 我们获取到的以上数据如何使用？
 
 其中identityToken是一个经过签名的JSON Web Token(JWT)，它包含了三部分：
 header ： 包括了key id 与加密算法
@@ -62,7 +65,7 @@ Payload base64解码之后示例：
 {
     "iss":"https://appleid.apple.com", //签发机构，苹果
     "aud":"com.okay.jiaxiao", //接收者，目标app
-    "exp":1570692822, //令牌到期时间
+    "exp":1570692822, //令牌到期时间  （说明：_**过期时间10分钟**_）
     "iat":1570692222, //令牌生成时间
     "sub":"001254.dad46ee147eb4a7095f9106d01e70c57.0708", //用户uid
     "c_hash":"DJ-mAcE_uiwGlid6JcEfug",
@@ -102,10 +105,21 @@ signature_alg：加密算法
 ## 如何获取公钥？
 获取Apple的公共密钥以验证ID令牌签名。
 
-网址：
+苹果提供了统一接口网址：
 GET https://appleid.apple.com/auth/keys
+目前公钥都是一样且不变的；后续是否会更新/或变更策略，未知（文档没有体现）。
 
-公钥如何转换为PEM格式？
+公钥如何转换为PEM格式？（两种方式）
+
+一. 在线转化，直接使用。
+在线转化：https://8gwifi.org/jwkconvertfunctions.jsp
+
+二.jwk-to-pem
+说明：https://www.javascriptcn.com/read-44289.html
+执行：https://npm.runkit.com/jwk-to-pem
+
+
+
 https://jwt.io/
 以PHP项目为例：composer require firebase/php-jwt
 
