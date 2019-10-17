@@ -71,26 +71,37 @@
     payload ： 有效信息
     signature ： 用于验证JWT的签名
 
-Header base64解码示例：
+    Header base64解码示例：
 
-{
-    "kid":"AIDOPK1",
-    "alg":"RS256"  //加密算法
-}
+    {
+        "kid":"AIDOPK1",
 
-Payload base64解码之后示例：
+        "alg":"RS256"  //加密算法
+    }
 
-{
-    "iss":"https://appleid.apple.com", //签发机构，苹果
-    "aud":"com.okay.jiaxiao", //接收者，目标app
-    "exp":1570692822, //令牌到期时间  （说明：_**过期时间10分钟**_）
-    "iat":1570692222, //令牌生成时间
-    "sub":"001254.dad46ee147eb4a7095f9106d01e70c57.0708", //用户uid
-    "c_hash":"DJ-mAcE_uiwGlid6JcEfug",
-    "email":"zlixinios@gmail.com",
-    "email_verified":"true",
-    "auth_time":1570692222
-}
+    Payload base64解码之后示例：
+
+    {
+
+        "iss":"https://appleid.apple.com", //签发机构，苹果
+
+        "aud":"com.okay.jiaxiao", //接收者，目标app
+
+        "exp":1570692822, //令牌到期时间  （说明：_**过期时间10分钟**_）
+
+        "iat":1570692222, //令牌生成时间
+
+        "sub":"001254.dad46ee147eb4a7095f9106d01e70c57.0708", //用户uid
+
+        "c_hash":"DJ-mAcE_uiwGlid6JcEfug",
+
+        "email":"zlixinios@gmail.com",
+
+        "email_verified":"true",
+
+        "auth_time":1570692222
+
+    }
 
 Signature ：（苹果服务器的生成规则）
 
