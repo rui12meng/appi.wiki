@@ -65,11 +65,21 @@
 
 ## 我们如何校验identityToken？先了解下它是如何生成的。
 
-首先了解下identityToken的结构：
-  其中identityToken是一个经过签名的JSON Web Token(JWT)，它包含了三部分：
+identityToken 就是JWT结构，JWT是目前最流行的跨域身份验证解决方案。
+
+jwt通过客户端保存数据，而服务器根本不保存会话数据，每个请求都被发送回服务器。
+即当用户与服务器通信时，客户在请求中发回Json对象。服务器仅依赖这个JSON对象来标识用户。为了防止用户篡改数据，服务器将在生成对象时添加签名。
+
+
+首先了解下JWT数据结构，以identityToken为例：
+
+JWT是一个很长的字符串，字符之间通过"."分隔符分为三个子串。_注意JWT对象为一个长字串，各字串之间也没有换行符_。每一个子串表示了一个功能块，总共有以下三个部分：
+
+JWT头、有效载荷和签名。
+
     header ： 包括了key id 与加密算法
     payload ： 有效信息
-    signature ： 用于验证JWT的签名
+    signature ： 用于验证数据有效的签名
 
     Header base64解码示例：
 
