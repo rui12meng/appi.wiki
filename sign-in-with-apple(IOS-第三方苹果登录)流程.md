@@ -140,31 +140,68 @@ signature_alg：加密算法
 
 签名校验demo示例：
 
-1. jwt转pem；使用jwt-to-pem
+1. jwt转pem；使用jwt-to-pem（nodejs中的一个node模块）（将json网络密钥转换为PEM以供OpenSSL）
+
+    示例：
+
+    var jwkToPem = require("jwk-to-pem"),
+
+    jwt = require('jsonwebtoken');
+
+    var jwk = {
+
+            "kty": "RSA",
+
+            "kid": "AIDOPK1",
+
+            "use": "sig",
+
+            "alg": "RS256",
+
+            "n": "lxrwmuYSAsTfn-lUu4goZSXBD9ackM9OJuwUVQHmbZo6GW4Fu_auUdN5zI7Y1dEDfgt7m7QXWbHuMD01HLnD4eRtY-RNwCWdjNfEaY_esUPY3OVMrNDI15Ns13xspWS3q-13kdGv9jHI28P87RvMpjz_JCpQ5IM44oSyRnYtVJO-320SB8E2Bw92pmrenbp67KRUzTEVfGU4-obP5RZ09OxvCr1io4KJvEOjDJuuoClF66AT72WymtoMdwzUmhINjR0XSqK6H0MdWsjw7ysyd_JhmqX5CAaT9Pgi0J8lU_pcl215oANqjy7Ob-VMhug9eGyxAWVfu_1u6QJKePlE-w",
+
+            "e": "AQAB"
+
+        },
+
+    pem = jwkToPem(jwk);
+
+    console.log( pem );
+
+
 2. 校验。
 
-有现成的方法：
-composer
+    checkToken.php(验证)。
+
+其实PHP有很多现成的jwt包：
+
+可以在这里查看：https://jwt.io/
+
+我在项目中使用的firebase
+
+composer安装依赖：composer require firebase/php-jwt
+
+或者直接git下载：https://github.com/firebase/php-jwt
+
 
 ## 如何获取公钥？
 获取Apple的公共密钥以验证ID令牌签名。
 
 苹果提供了统一接口网址：
+
 GET https://appleid.apple.com/auth/keys
+
 目前公钥都是一样且不变的；后续是否会更新/或变更策略，未知（文档没有体现）。
 
 公钥如何转换为PEM格式？（两种方式）
 
 一. 在线转化，直接使用。
+
 在线转化：https://8gwifi.org/jwkconvertfunctions.jsp
 
 二.jwk-to-pem
+
 说明：https://www.javascriptcn.com/read-44289.html
+
 执行：https://npm.runkit.com/jwk-to-pem
 
-
-
-https://jwt.io/
-以PHP项目为例：composer require firebase/php-jwt
-
-git地址：https://github.com/firebase/php-jwt
