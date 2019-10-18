@@ -65,7 +65,7 @@
 
 ## 我们如何校验identityToken？先了解下它是如何生成的。
 
-identityToken 就是JWT结构，JWT是目前最流行的跨域身份验证解决方案。
+identityToken 就是JWT结构，JWT（Json Web Token）是目前最流行的跨域身份验证解决方案。
 
 jwt通过客户端保存数据，而服务器根本不保存会话数据，每个请求都被发送回服务器。
 即当用户与服务器通信时，客户在请求中发回Json对象。服务器仅依赖这个JSON对象来标识用户。为了防止用户篡改数据，服务器将在生成对象时添加签名。
@@ -73,12 +73,13 @@ jwt通过客户端保存数据，而服务器根本不保存会话数据，每�
 
 首先了解下JWT数据结构，以identityToken为例：
 
-JWT是一个很长的字符串，字符之间通过"."分隔符分为三个子串。_注意JWT对象为一个长字串，各字串之间也没有换行符_。每一个子串表示了一个功能块，总共有以下三个部分：
+JWT是一个很长的字符串，字符之间通过"."分隔符分为三个子串。**_注意JWT对象为一个长字串，各字串之间也没有换行符_**。
 
+每一个子串表示了一个功能块，总共有以下三个部分：
 JWT头、有效载荷和签名。
 
     header ： 包括了key id 与加密算法
-    payload ： 有效信息
+    payload ： 有效信息(主题内容部分)
     signature ： 用于验证数据有效的签名
 
     Header base64解码示例：
@@ -113,18 +114,19 @@ JWT头、有效载荷和签名。
 
     }
 
-Signature ：（苹果服务器的生成规则）
+Signature ：签名哈希（苹果服务器的生成规则）
 
-而Signature部分就是对Header及Payload两部分内容按指定算法进行签名（Apple目前采用的是RS256的非对称加密算法）：
+而Signature部分就是对Header及Payload两部分内容按指定算法进行签名（Apple目前采用的是RS256的非对称加密算法），确保数据不会被篡改：
 
-Signature = signature(base64UrlEncode(Header) + "." + base64UrlEncode(Payload), secretKey)
+Signature = HMACSHA256(base64UrlEncode(header) + "." + base64UrlEncode(payload),secret)
 
 说明：
 
-~ signature代表具体的加密算法；
-~ secretKey为密钥（苹果服务器生成的私钥文件）；
+~ HMACSHA256代表具体的加密算法；
+~ secret为密钥（苹果服务器生成的私钥文件）；
 
-Apple会使用私钥（也即为上面的secretKey）对Header及Payload加密，获取Signature；
+Apple会使用私钥（也即为上面的secret）对Header及Payload加密，获取Signature；
+
 将Header，Payload及Signature信息包装为JWT格式文件，即是identityToken；
 
 校验用户登录的token是否有效。
@@ -215,3 +217,10 @@ GET https://appleid.apple.com/auth/keys
 
 执行：https://npm.runkit.com/jwk-to-pem
 
+## JWT用法：
+
+客户端接收服务器返回的JWT，将其存储在Cookie或localStorage中。
+
+客户端在与服务器交互中都会带JWT。如果将它存储在Cookie中，就可以自动发送，但是不会跨域，因此一般是将它放入HTTP请求的Header Authorization字段中。
+
+当跨域时，也可以将JWT被放置于POST请求的数据主体中。
